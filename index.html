@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a0f">
+<title>FreeKaam | Premium Work Platform</title>
+<style>
+:root{--bg:#080a0f;--panel:#111722;--gold:#d8ad59;--muted:#9da6b5;--line:#282c36}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{height:70px;background:#0d111a;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:900;color:var(--gold);letter-spacing:1px}
+select{background:#171d28;color:white;border:1px solid var(--line);padding:10px;border-radius:9px}
+main{max-width:900px;margin:auto;padding:18px;padding-bottom:95px}
+.page{display:none;animation:fade .25s}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.hero{padding:28px 20px;border-radius:20px;background:linear-gradient(135deg,#252014,#121722 70%);border:1px solid #80652e;margin:14px 0}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px}
+h1{font-size:30px;margin:12px 0;color:var(--gold)}
+p{color:var(--muted);line-height:1.6;font-size:14px}
+.btn{background:linear-gradient(110deg,#f1d18a,#b88a36);color:#17130a;padding:13px 20px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:17px}
+h2{font-size:20px;margin:25px 0 14px}
+.gold{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);padding:19px;border-radius:16px;margin-bottom:12px}
+.card h3{font-size:16px;margin-bottom:9px}
+.icon{font-size:25px;margin-bottom:13px}
+.balance{font-size:32px;color:var(--gold);font-weight:bold;margin:12px 0}
+.tag{display:inline-block;background:#282316;color:var(--gold);padding:6px 10px;border-radius:20px;font-size:11px}
+input{width:100%;padding:14px;background:#0c111a;border:1px solid #303745;border-radius:10px;color:white;margin:10px 0}
+button:disabled{opacity:.5}
+nav{position:fixed;bottom:0;width:100%;background:#101620;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 2px;z-index:20}
+nav button{background:none;border:0;color:#aeb6c3;font-size:11px;cursor:pointer}
+nav button.active{color:var(--gold)}
+nav span{display:block;font-size:19px;margin-bottom:5px}
+footer{text-align:center;color:#687181;font-size:12px;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✦ FREEKAAM</div>
+<select id="lang" onchange="language()">
+<option value="en">English</option>
+<option value="gu">ગુજરાતી</option>
+<option value="hi">हिन्दी</option>
+</select>
+</header>
+
+<main>
+<section class="page active" id="home">
+<div class="hero">
+<div class="eyebrow">WELCOME TO YOUR FUTURE</div>
+<h1 id="welcome">Work Smart. Earn Fair.</h1>
+<p id="intro">Discover genuine work opportunities and build your income with FreeKaam.</p>
+<button class="btn" onclick="show('login')">Get Started →</button>
+</div>
+<h2>Explore Platform</h2>
+<div class="grid">
+<div class="card"><div class="icon">📋</div><h3>Daily Tasks</h3><p>Discover available work opportunities.</p></div>
+<div class="card"><div class="icon">🤝</div><h3>Refer & Earn</h3><p>Invite friends for eligible rewards.</p></div>
+<div class="card"><div class="icon">🎨</div><h3>Skill Services</h3><p>Offer your professional skills.</p></div>
+<div class="card"><div class="icon">💰</div><h3>Secure Wallet</h3><p>Track your approved earnings.</p></div>
+</div>
+</section>
+
+<section class="page" id="login">
+<div class="hero"><div class="eyebrow">FREEKAAM ACCOUNT</div><h1>Welcome Back</h1><p>Secure mobile login</p></div>
+<div class="card">
+<h3>Mobile Number</h3>
+<input type="tel" id="phone" placeholder="+91 Mobile Number" maxlength="10">
+<button class="btn" onclick="alert('Demo only. Firebase OTP integration is the next development step.')">Continue with OTP</button>
+<p>Real OTP login will be connected through Firebase.</p>
+</div>
+</section>
+
+<section class="page" id="tasks">
+<div class="eyebrow">WORK OPPORTUNITIES</div><h1>Available Tasks</h1>
+<div class="card"><span class="tag">COMING SOON</span><h3>📋 Data Entry</h3><p>Verified data entry opportunities will appear here.</p></div>
+<div class="card"><span class="tag">COMING SOON</span><h3>✍️ Typing Work</h3><p>Genuine typing projects from clients.</p></div>
+<div class="card"><span class="tag">COMING SOON</span><h3>🎨 Design Work</h3><p>Graphic design and editing projects.</p></div>
+</section>
+
+<section class="page" id="refer">
+<div class="eyebrow">GROW TOGETHER</div><h1>Refer & Earn</h1>
+<div class="card"><div class="icon">🤝</div><h3>Invite Your Friends</h3><p>Eligible referral rewards will be credited after verification and applicable conditions.</p><p class="gold">Referral system coming soon</p></div>
+</section>
+
+<section class="page" id="wallet">
+<div class="eyebrow">YOUR FINANCES</div><h1>My Wallet</h1>
+<div class="card"><p>Available Balance (Demo)</p><div class="balance">₹0.00</div><span class="tag">DEMO ACCOUNT</span></div>
+<div class="card"><h3>Withdraw Money</h3><input placeholder="UPI ID (Demo)" disabled><button class="btn" disabled>Request Withdrawal</button><p>Withdrawal activates after secure wallet integration.</p></div>
+</section>
+
+<section class="page" id="profile">
+<div class="eyebrow">ACCOUNT SETTINGS</div><h1>My Profile</h1>
+<div class="card"><div class="icon">👤</div><h3>FreeKaam Member</h3><p>Login to view your personal profile.</p><button class="btn" onclick="show('login')">Login</button></div>
+<div class="card"><h3>Settings</h3><p>Language: English / ગુજરાતી / हिन्दी</p><p>Help & Support</p><p>Privacy Policy</p><p>Terms & Conditions</p></div>
+</section>
+<footer>© 2026 FreeKaam. All rights reserved.</footer>
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)"><span>⌂</span>Home</button>
+<button onclick="show('tasks',this)"><span>▤</span>Tasks</button>
+<button onclick="show('refer',this)"><span>♧</span>Refer</button>
+<button onclick="show('wallet',this)"><span>◈</span>Wallet</button>
+<button onclick="show('profile',this)"><span>◉</span>Profile</button>
+</nav>
+
+<script>
+function show(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+else document.querySelectorAll('nav button')[0].classList.add('active');
+window.scrollTo(0,0);
+}
+const words={
+en:["Work Smart. Earn Fair.","Discover genuine work opportunities and build your income with FreeKaam."],
+gu:["સમજદારીથી કામ કરો. યોગ્ય કમાણી કરો.","FreeKaam સાથે સાચા કામની તકો શોધો અને કમાણી કરો."],
+hi:["समझदारी से काम करें। सही कमाई करें।","FreeKaam पर असली काम के अवसर खोजें और कमाएं।"]
+};
+function language(){
+let t=words[document.getElementById('lang').value];
+document.getElementById('welcome').textContent=t[0];
+document.getElementById('intro').textContent=t[1];
+}
+</script>
+</body>
+  </html>
+  
