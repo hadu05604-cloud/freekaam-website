@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080a0f">
 <title>FreeKaam | Work & Earn</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080a0f;color:white;font-family:Arial,sans-serif}
@@ -19,7 +20,7 @@ p{color:#bbb;line-height:1.6}
 .card{background:#11151e;border:1px solid #705525;border-radius:16px;padding:22px;margin:18px 0}
 .gold{color:#e8bd62}
 input{width:100%;padding:15px;margin:9px 0;background:#080a0f;border:1px solid #705525;border-radius:9px;color:white;font-size:16px}
-.mainbtn{width:100%;padding:15px;border:0;border-radius:9px;background:linear-gradient(90deg,#a87924,#f1ce79);color:#080a0f;font-weight:bold;font-size:16px;margin-top:10px}
+.mainbtn{width:100%;padding:15px;border:0;border-radius:9px;background:linear-gradient(90deg,#a87924,#f1ce79);color:#080a0f;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
 .secondary{background:#252525;color:#e8bd62;border:1px solid #705525}
 .hidden{display:none}
 #error{color:#ff7777;font-size:14px;overflow-wrap:anywhere}
@@ -27,6 +28,7 @@ input{width:100%;padding:15px;margin:9px 0;background:#080a0f;border:1px solid #
 footer{text-align:center;color:#777;padding:25px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -76,7 +78,7 @@ footer{text-align:center;color:#777;padding:25px}
   <button class="mainbtn secondary" onclick="toggleLogin(false)">Create New Account</button>
  </div>
  <p id="error"></p>
- <p class="small">આ સિસ્ટમમાં SMS OTP વગર એકાઉન્ટ બનશે. મોબાઇલ નંબરની માલિકી ચકાસવામાં આવતી નથી.</p>
+ <p class="small">આ Login સિસ્ટમ SMS OTP વગર કામ કરે છે. મોબાઇલ નંબરની માલિકી ચકાસાતી નથી.</p>
 </section>
 
 <section id="tasks" class="hidden">
@@ -110,10 +112,12 @@ footer{text-align:center;color:#777;padding:25px}
 </section>
 
 </div>
+
 <footer>© 2026 FreeKaam | All Rights Reserved</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -126,24 +130,26 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth = firebase.auth();
+const db = firebase.firestore();
 
 function showPage(page){
- document.querySelectorAll('.container section').forEach(s=>s.classList.add('hidden'));
+ document.querySelectorAll('.container section').forEach(s=>{
+  s.classList.add('hidden');
+ });
  document.getElementById(page).classList.remove('hidden');
 }
 
 function toggleLogin(show){
  document.getElementById('loginBox').classList.toggle('hidden',!show);
- document.getElementById('error').textContent='';
+ showError('');
 }
 
 function showError(message){
  document.getElementById('error').textContent=message;
 }
 
-// Mobile number is converted to a private Firebase email-style login ID.
-// This is not a real email address and cannot receive password reset emails.
 function makeLoginId(phone){
  return phone + '@login.freekaam.invalid';
 }
@@ -152,6 +158,37 @@ function validatePhone(phone){
  return /^[6-9]\d{9}$/.test(phone);
 }
 
+// SAVE USER PROFILE IN FIRESTORE
+async function saveUserProfile(user,name,phone){
+ const userRef = db.collection('users').doc(user.uid);
+ const userDoc = await userRef.get();
+
+ if(!userDoc.exists){
+  await userRef.set({
+   uid: user.uid,
+   name: name || user.displayName || 'User',
+   phone: phone || user.email.split('@')[0],
+   role: 'user',
+   status: 'active',
+   createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }
+
+ const latestDoc = await userRef.get();
+
+ if(!latestDoc.exists){
+  throw new Error('User profile could not be loaded.');
+ }
+
+ if(latestDoc.data().status !== 'active'){
+  await auth.signOut();
+  throw new Error('આ Account હાલમાં Block છે.');
+ }
+
+ return latestDoc.data();
+}
+
+// REGISTRATION
 async function registerUser(){
  const name=document.getElementById('regName').value.trim();
  const phone=document.getElementById('regPhone').value.trim();
@@ -170,22 +207,35 @@ async function registerUser(){
  btn.textContent='Creating Account...';
 
  try{
-  const result=await auth.createUserWithEmailAndPassword(makeLoginId(phone),password);
+  const result=await auth.createUserWithEmailAndPassword(
+   makeLoginId(phone),password
+  );
+
   await result.user.updateProfile({displayName:name});
-  showError('એકાઉન્ટ સફળતાપૂર્વક બની ગયું!');
+
+  await saveUserProfile(result.user,name,phone);
+
+  showError('Account અને User Profile સફળતાપૂર્વક બન્યાં!');
   showPage('profile');
+
  }catch(error){
-  showError(error.code==='auth/email-already-in-use'
-   ?'આ મોબાઇલ નંબરનું એકાઉન્ટ પહેલેથી છે. Login કરો.'
-   :error.code==='auth/weak-password'
-   ?'થોડો મજબૂત પાસવર્ડ બનાવો.'
-   :'Registration Error: '+error.code+' - '+error.message);
+  console.error(error);
+
+  const message=error.code==='auth/email-already-in-use'
+   ?'આ નંબરનું Account પહેલેથી છે. Login કરો.'
+   :error.code==='permission-denied'
+   ?'Firestore Permission Error. Rules તપાસવાની જરૂર છે.'
+   :'Registration Error: '+error.message;
+
+  showError(message);
+
  }finally{
   btn.disabled=false;
   btn.textContent='Create Account';
  }
 }
 
+// LOGIN
 async function loginUser(){
  const phone=document.getElementById('loginPhone').value.trim();
  const password=document.getElementById('loginPassword').value;
@@ -200,33 +250,65 @@ async function loginUser(){
  btn.textContent='Logging in...';
 
  try{
-  await auth.signInWithEmailAndPassword(makeLoginId(phone),password);
+  const result=await auth.signInWithEmailAndPassword(
+   makeLoginId(phone),password
+  );
+
+  await saveUserProfile(result.user);
+
   showError('Login સફળ થયું!');
   showPage('profile');
+
  }catch(error){
-  showError(error.code==='auth/invalid-credential'
+  console.error(error);
+
+  const message=error.code==='auth/invalid-credential'
    ?'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે.'
-   :'Login Error: '+error.code+' - '+error.message);
+   :error.code==='permission-denied'
+   ?'Firestore Permission Error. Rules તપાસો.'
+   :'Login Error: '+error.message;
+
+  showError(message);
+
  }finally{
   btn.disabled=false;
   btn.textContent='Login';
  }
 }
 
-auth.onAuthStateChanged(user=>{
- document.getElementById('userInfo').textContent=user
-  ?'નામ: '+(user.displayName||'User')+' | Login ID: '+user.email
-  :'કૃપા કરીને Login કરો.';
+// LOGIN STATUS
+auth.onAuthStateChanged(async user=>{
+ const info=document.getElementById('userInfo');
+
+ if(!user){
+  info.textContent='કૃપા કરીને Login કરો.';
+  return;
+ }
+
+ try{
+  const profile=await saveUserProfile(user);
+  info.textContent=
+   'નામ: '+profile.name+
+   ' | મોબાઇલ: '+profile.phone+
+   ' | Role: '+profile.role+
+   ' | Status: '+profile.status;
+ }catch(error){
+  console.error(error);
+  showError('Profile Error: '+error.message);
+ }
 });
 
+// LOGOUT
 async function logout(){
  try{
   await auth.signOut();
   showPage('home');
+  showError('Logout સફળ થયું.');
  }catch(error){
   showError(error.message);
  }
 }
 </script>
+
 </body>
 </html>
